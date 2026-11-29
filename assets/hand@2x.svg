@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 40 40">
+<defs>
+<radialGradient id="g" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#FFD3E6"/><stop offset=".45" stop-color="#F98DBE"/><stop offset="1" stop-color="#E0548F"/></radialGradient>
+<filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2"/></filter>
+<filter id="h" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".6"/></filter>
+</defs>
+<path d="M14 3.2 C15.7 3.2 16.9 4.5 16.9 6.2 L16.9 15.6 C17.4 14.7 18.4 14.2 19.5 14.2 C20.9 14.2 22 15.1 22.3 16.4 C22.9 15.7 23.8 15.3 24.8 15.4 C26.2 15.6 27.2 16.7 27.3 18 C27.8 17.6 28.5 17.5 29.2 17.7 C30.4 18.1 31.2 19.2 31.2 20.5 L31.2 26.8 C31.2 32 27.3 35.8 22.1 35.8 L18.6 35.8 C15.7 35.8 13.6 34.6 11.9 32.5 L6.4 25.6 C5.6 24.6 5.8 23.1 6.8 22.4 C7.9 21.6 9.3 21.8 10.1 22.8 L11.1 24 L11.1 6.2 C11.1 4.5 12.3 3.2 14 3.2 Z" transform="translate(1.4 2.4)" fill="#6E1239" opacity=".35" filter="url(#s)"/>
+<path d="M14 3.2 C15.7 3.2 16.9 4.5 16.9 6.2 L16.9 15.6 C17.4 14.7 18.4 14.2 19.5 14.2 C20.9 14.2 22 15.1 22.3 16.4 C22.9 15.7 23.8 15.3 24.8 15.4 C26.2 15.6 27.2 16.7 27.3 18 C27.8 17.6 28.5 17.5 29.2 17.7 C30.4 18.1 31.2 19.2 31.2 20.5 L31.2 26.8 C31.2 32 27.3 35.8 22.1 35.8 L18.6 35.8 C15.7 35.8 13.6 34.6 11.9 32.5 L6.4 25.6 C5.6 24.6 5.8 23.1 6.8 22.4 C7.9 21.6 9.3 21.8 10.1 22.8 L11.1 24 L11.1 6.2 C11.1 4.5 12.3 3.2 14 3.2 Z" transform="translate(.7 1.2)" fill="#C23C7C" stroke="#C23C7C" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M14 3.2 C15.7 3.2 16.9 4.5 16.9 6.2 L16.9 15.6 C17.4 14.7 18.4 14.2 19.5 14.2 C20.9 14.2 22 15.1 22.3 16.4 C22.9 15.7 23.8 15.3 24.8 15.4 C26.2 15.6 27.2 16.7 27.3 18 C27.8 17.6 28.5 17.5 29.2 17.7 C30.4 18.1 31.2 19.2 31.2 20.5 L31.2 26.8 C31.2 32 27.3 35.8 22.1 35.8 L18.6 35.8 C15.7 35.8 13.6 34.6 11.9 32.5 L6.4 25.6 C5.6 24.6 5.8 23.1 6.8 22.4 C7.9 21.6 9.3 21.8 10.1 22.8 L11.1 24 L11.1 6.2 C11.1 4.5 12.3 3.2 14 3.2 Z" fill="url(#g)" stroke="#B83273" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M16.9 15.8 V21.5 M22.3 16.6 V22 M27.3 18.2 V22.6" stroke="#B83273" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+<path d="M13 6.5 C 13 10, 13 14, 13.2 18" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".75" filter="url(#h)"/>
+<path d="M19 17 C 19.2 18, 19.3 19, 19.3 20" stroke="#fff" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".55" filter="url(#h)"/>
+</svg>

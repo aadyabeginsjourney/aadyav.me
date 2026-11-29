@@ -557,6 +557,14 @@
   function onScroll() {
     var y = scrollY;
     header.classList.toggle("is-solid", y > 40);
+    if (header.classList.contains("hdr2")) {
+      // staging header: shrink to the Menu chip once you're past the first screen; never slide away
+      var compact = y > innerHeight * 0.6;
+      if (compact !== header.classList.contains("is-compact")) { header.classList.toggle("is-compact", compact); setOpen(false); }
+      lastY = y;
+      if (bar) { var mx = doc.scrollHeight - innerHeight; bar.style.setProperty("--p", mx > 0 ? Math.min(1, y / mx) : 0); }
+      return;
+    }
     header.classList.toggle("is-hidden", y > 400 && y > lastY + 4);
     if (y < lastY - 4 || y < 400) header.classList.remove("is-hidden");
     lastY = y;
@@ -564,6 +572,18 @@
       var max = doc.scrollHeight - innerHeight;
       bar.style.setProperty("--p", max > 0 ? Math.min(1, y / max) : 0);
     }
+  }
+  var menuBtn = header && $(".hdr2-menu", header);
+  function setOpen(on) {
+    if (!menuBtn) return;
+    header.classList.toggle("is-open", on);
+    menuBtn.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(!header.classList.contains("is-open")); });
+    $$(".hdr2-nav a", header).forEach(function (a) { a.addEventListener("click", function () { setOpen(false); }); });
+    document.addEventListener("click", function (e) { if (!header.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && header.classList.contains("is-open")) { setOpen(false); menuBtn.focus(); } });
   }
   if (header) { addEventListener("scroll", onScroll, { passive: true }); onScroll(); }
 
@@ -793,4 +813,114 @@
     el.classList.add("rv");
     if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("pre"); io.observe(el); }
   });
+})();
+
+/* ---------- reels: tap to play with sound; silent clips play while on screen ---------- */
+(function () {
+  var reels = [].slice.call(document.querySelectorAll(".reel"));
+  if (!reels.length) return;
+  function stopOthers(keep) {
+    reels.forEach(function (r) {
+      var v = r.querySelector("video");
+      if (v !== keep && !v.hasAttribute("data-reel-loop") && !v.paused) v.pause();
+    });
+  }
+  reels.forEach(function (r) {
+    var v = r.querySelector("video"), btn = r.querySelector(".reel-play");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      stopOthers(v); v.controls = true; r.classList.add("is-playing"); v.play();
+    });
+    v.addEventListener("play", function () { stopOthers(v); });
+  });
+  var loops = [].slice.call(document.querySelectorAll("video[data-reel-loop]"));
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!loops.length || still || !("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) v.src = v.getAttribute("data-src");
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      } else if (!v.paused) v.pause();
+    });
+  }, { threshold: 0.35 });
+  loops.forEach(function (v) { io.observe(v); });
+})();
+
+/* ---------- book3d: drag to turn the book; it drifts slowly when left alone ---------- */
+(function () {
+  [].forEach.call(document.querySelectorAll("[data-b3d]"), function (el) {
+    var book = el.querySelector(".b3d-book");
+    var ry = 24, rx = -6, vy = 0, drag = null, idle = 0, seen = false;
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function set() { book.style.setProperty("--ry", ry.toFixed(2) + "deg"); book.style.setProperty("--rx", rx.toFixed(2) + "deg"); }
+    el.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX };
+      el.setPointerCapture(e.pointerId); el.classList.add("is-drag"); vy = 0;
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.lx, now = performance.now();
+      ry += dx * 0.5; rx = Math.max(-22, Math.min(22, rx - (e.movementY || 0) * 0.25));
+      vy = dx * 0.5 / Math.max(8, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now; set();
+    });
+    function end() { if (!drag) return; drag = null; el.classList.remove("is-drag"); idle = performance.now(); }
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(el);
+    else seen = true;
+    (function tick() {
+      if (!drag && seen) {
+        if (Math.abs(vy) > 0.02) { ry += vy; vy *= 0.94; }
+        else if (!still && performance.now() - idle > 2500) { ry += 0.12; rx += (-6 - rx) * 0.02; }
+        set();
+      }
+      requestAnimationFrame(tick);
+    })();
+    set();
+  });
+})();
+
+/* ---------- about (staging): the toolbox opens as you scroll and the cards rise out of it ---------- */
+(function () {
+  var sec = document.querySelector("[data-abx]");
+  if (!sec) return;
+  var lid = sec.querySelector("[data-abx-lid]"), head = sec.querySelector(".abx-head");
+  var cards = [].slice.call(sec.querySelectorAll(".abx-card"));
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+  var seg = function (p, a, b) { return clamp((p - a) / (b - a)); };
+  var ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+  // The scroll position is followed with a little lag (cur eases towards target), so wheel
+  // "steps" turn into one smooth motion instead of jumps.
+  var cur = null, target = 0, running = false;
+  function measure() {
+    var r = sec.getBoundingClientRect();
+    target = still ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
+  }
+  function render(p) {
+    // the lid: lifts straight up off the box, tips back a little and floats high up, fading as it goes
+    var up = ease(seg(p, 0.05, 0.36));
+    var hop = Math.sin(Math.min(1, up * 1.6) * Math.PI / 2);
+    var side = up * up;                                              // drifts sideways more towards the end
+    lid.style.transform = "translateY(" + (-up * innerHeight * 0.34) + "px) translateX(" + (side * innerWidth * 0.5) + "px) rotate(" + (up * 16) + "deg) rotateX(" + (-hop * 24) + "deg)";
+    lid.style.opacity = 1 - seg(up, 0.55, 0.95);
+    cards.forEach(function (c, i) {
+      var t = ease(seg(p, 0.24 + i * 0.1, 0.56 + i * 0.1));
+      c.style.opacity = t > 0 ? 1 : 0;
+      c.style.transform = "translateY(" + ((1 - t) * 105) + "%) translateY(" + (-t * 22) + "px) rotate(" + (t * (i ? 1.5 : -1.5)) + "deg)";
+    });
+  }
+  function tick() {
+    if (cur === null) cur = target;
+    cur += (target - cur) * 0.14;
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    render(cur);
+    running = cur !== target;
+    if (running) requestAnimationFrame(tick);
+  }
+  function ask() { measure(); if (!running) { running = true; requestAnimationFrame(tick); } }
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+  function draw() { measure(); cur = target; render(cur); }
+  window.__abxDraw = draw; draw();
 })();
