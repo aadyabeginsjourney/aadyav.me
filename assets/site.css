@@ -1204,3 +1204,7 @@ html.sk-locked { overflow: hidden; }
 .mx-skip { flex: none; padding: 7px 12px; border: 2px solid #102F1F; border-radius: 999px; background: #FBF7EE; color: #102F1F;
   font: 700 .7rem/1 var(--text-font); letter-spacing: .06em; box-shadow: 2px 2px 0 #102F1F; transition: translate .2s, box-shadow .2s; }
 .mx-skip:hover { translate: -1px -1px; box-shadow: 3px 3px 0 #102F1F; background: #E3146C; color: #fff; }
+
+/* title-only project pages (no intro text or cover photo) */
+.opener--bare { padding-bottom: clamp(36px, 5vw, 72px); }
+.opener--bare::after { display: none; }
