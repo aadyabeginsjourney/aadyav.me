@@ -311,7 +311,7 @@ a.tape:hover { transform: rotate(1deg) scale(1.06); }
 .m-tab:hover { padding-left: 12px; }
 .m-tab.is-on { background: var(--tape); color: var(--tape-ink); padding: 12px 16px; border-color: transparent; clip-path: polygon(0 4%, 100% 0, 99% 100%, 1% 94%); }
 .m-stage { position: relative; display: grid; justify-items: center; }
-.stack { position: relative; width: min(100%, 440px); aspect-ratio: 3 / 4; }
+.stack { position: relative; width: min(100%, 600px, 60vh); aspect-ratio: 3 / 4; }  /* 60vh keeps the whole print on screen */
 .stack[hidden] { display: none; }
 .m-card {
   position: absolute; inset: 0; margin: 0; background: #fff; padding: 12px; box-sizing: border-box;
