@@ -924,3 +924,57 @@
   function draw() { measure(); cur = target; render(cur); }
   window.__abxDraw = draw; draw();
 })();
+
+/* ---------- mixtape: a cassette that plays random songs from her playlist (Spotify loads only when opened) ---------- */
+(function () {
+  var mx = document.querySelector("[data-mx]");
+  if (!mx) return;
+  var chip = mx.querySelector("[data-mx-open]"), slot = mx.querySelector("[data-mx-embed]");
+  var tracks = (mx.getAttribute("data-tracks") || "").split(/\s+/).filter(Boolean);
+  var ctl = null, loaded = false, last = -1, wantPlay = false, ended = false;
+
+  function pick() {               // a random song, never the same one twice in a row
+    var i = Math.floor(Math.random() * tracks.length);
+    if (tracks.length > 1 && i === last) i = (i + 1) % tracks.length;
+    last = i; return tracks[i];
+  }
+  function plain() {              // if Spotify's helper script can't load, show one random song
+    slot.innerHTML = '<iframe title="Song player" src="https://open.spotify.com/embed/track/' + pick() +
+      '?utm_source=generator" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+  }
+  function next(play) {
+    if (ctl) {
+      ended = false; ctl.loadUri("spotify:track:" + pick());
+      // start the new song once it has loaded (try again a moment later if it hasn't begun)
+      if (play) { setTimeout(function () { ctl.play(); }, 700); setTimeout(function () { if (!mx.classList.contains("is-playing")) ctl.resume(); }, 2200); }
+    }
+    else plain();
+  }
+  function load() {
+    if (loaded) return; loaded = true;
+    window.onSpotifyIframeApiReady = function (api) {
+      api.createController(slot, { uri: "spotify:track:" + pick(), width: "100%", height: 152 }, function (c) {
+        ctl = c;
+        c.addListener("ready", function () { if (wantPlay) { wantPlay = false; c.play(); } });
+        c.addListener("playback_update", function (e) {
+          var d = e.data || {};
+          mx.classList.toggle("is-playing", !d.isPaused);
+          // when a song finishes, move on to another random one
+          if (d.duration > 0 && d.position >= d.duration - 800 && !ended) { ended = true; next(true); }
+        });
+      });
+    };
+    var s = document.createElement("script");
+    s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.async = true; s.onerror = plain;
+    document.body.appendChild(s);
+  }
+  function setOpen(on) {
+    mx.classList.toggle("is-open", on);
+    chip.setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) { load(); var c = mx.querySelector("[data-mx-close]"); setTimeout(function () { c.focus({ preventScroll: true }); }, 50); }
+  }
+  chip.addEventListener("click", function () { setOpen(true); });
+  mx.querySelector("[data-mx-skip]").addEventListener("click", function () { next(mx.classList.contains("is-playing")); });
+  mx.querySelector("[data-mx-close]").addEventListener("click", function () { setOpen(false); chip.focus({ preventScroll: true }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mx.classList.contains("is-open")) { setOpen(false); chip.focus({ preventScroll: true }); } });
+})();
