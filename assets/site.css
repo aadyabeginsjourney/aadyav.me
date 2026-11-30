@@ -1208,3 +1208,28 @@ html.sk-locked { overflow: hidden; }
 /* title-only project pages (no intro text or cover photo) */
 .opener--bare { padding-bottom: clamp(36px, 5vw, 72px); }
 .opener--bare::after { display: none; }
+
+/* ---- video cards (Cinematography): a play badge on the poster, a silent preview on hover */
+.card--video .card-media { aspect-ratio: 9 / 16; background: #000; }
+.card--video .card-media img, .card--video .card-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card--video .card-media video { opacity: 0; transition: opacity .35s; }
+.card--video.is-previewing .card-media video { opacity: 1; }
+.card-play { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 74px; height: 74px; margin: -37px 0 0 -37px;
+  border-radius: 50%; background: #FFE900; color: #102F1F; border: 3px solid #102F1F; box-shadow: 3px 3px 0 #102F1F; transition: scale .35s var(--pop), opacity .3s; }
+.card-play svg { width: 30px; height: 30px; margin-left: 4px; }
+.card--video:hover .card-play { scale: 1.12; }
+.card--video.is-previewing .card-play { opacity: 0; }
+.card--video .card-go { font-size: .8rem; }
+@media (hover: hover) { .card--video:hover .card-go { transform: scale(1.15); } }
+
+/* ---- full-screen video viewer */
+.vplayer { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 56px 16px 24px; background: rgba(10, 20, 15, .92);
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.vplayer.is-open { opacity: 1; visibility: visible; transition: opacity .3s; }
+.vplayer video { max-width: 100%; max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); border-radius: 14px; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.vplayer-close { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; border: 3px solid #102F1F; border-radius: 50%; background: #FFE900; color: #102F1F;
+  font: 700 1.5rem/1 var(--text-font); box-shadow: 3px 3px 0 #102F1F; }
+.vplayer-title { position: absolute; top: 22px; left: 18px; margin: 0; font: 400 1.4rem/1 var(--display); color: #FFE900; }
+/* a wide clip inside a tall frame: the card takes the picture's shape and shows only that band */
+.card--video[style*="--bh"] .card-media { aspect-ratio: var(--ar); }
+.card--video[style*="--bh"] .card-media img, .card--video[style*="--bh"] .card-media video { height: calc(100% / var(--bh)); top: calc(var(--bt) / var(--bh) * -100%); bottom: auto; }

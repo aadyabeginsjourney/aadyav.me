@@ -973,8 +973,55 @@
     chip.setAttribute("aria-expanded", on ? "true" : "false");
     if (on) { load(); var c = mx.querySelector("[data-mx-close]"); setTimeout(function () { c.focus({ preventScroll: true }); }, 50); }
   }
+  document.addEventListener("site:video-play", function () { if (ctl && mx.classList.contains("is-playing")) ctl.pause(); });
   chip.addEventListener("click", function () { setOpen(true); });
   mx.querySelector("[data-mx-skip]").addEventListener("click", function () { next(mx.classList.contains("is-playing")); });
   mx.querySelector("[data-mx-close]").addEventListener("click", function () { setOpen(false); chip.focus({ preventScroll: true }); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mx.classList.contains("is-open")) { setOpen(false); chip.focus({ preventScroll: true }); } });
+})();
+
+/* ---------- video cards: hover for a silent preview, one click plays it full screen with sound ---------- */
+(function () {
+  var cards = [].slice.call(document.querySelectorAll(".card--video"));
+  if (!cards.length) return;
+  var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // the viewer, made once
+  var box = document.createElement("div");
+  box.className = "vplayer"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Video");
+  box.innerHTML = '<p class="vplayer-title"></p><video controls playsinline preload="auto"></video><button class="vplayer-close" type="button" aria-label="Close the video">&times;</button>';
+  document.body.appendChild(box);
+  var vid = box.querySelector("video"), ttl = box.querySelector(".vplayer-title"), closeBtn = box.querySelector(".vplayer-close"), opener = null;
+
+  function open(card) {
+    opener = card;
+    document.dispatchEvent(new CustomEvent("site:video-play"));     // the mixtape pauses
+    ttl.textContent = card.querySelector(".card-title").textContent;
+    vid.src = card.getAttribute("data-video"); vid.currentTime = 0; vid.muted = false;
+    box.classList.add("is-open"); document.documentElement.style.overflow = "hidden";
+    var p = vid.play(); if (p && p.catch) p.catch(function () {});
+    closeBtn.focus({ preventScroll: true });
+  }
+  function close() {
+    if (!box.classList.contains("is-open")) return;
+    vid.pause(); box.classList.remove("is-open"); document.documentElement.style.overflow = "";
+    setTimeout(function () { if (!box.classList.contains("is-open")) vid.removeAttribute("src"), vid.load(); }, 350);
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  closeBtn.addEventListener("click", close);
+  box.addEventListener("click", function (e) { if (e.target === box) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+
+  cards.forEach(function (card) {
+    card.addEventListener("click", function (e) { e.preventDefault(); stopPreview(card); open(card); });
+    if (!fine || still) return;
+    card.addEventListener("mouseenter", function () {
+      var m = card.querySelector(".card-media"), v = m.querySelector("video");
+      if (!v) { v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.src = card.getAttribute("data-video"); m.appendChild(v); }
+      var p = v.play(); if (p && p.then) p.then(function () { card.classList.add("is-previewing"); }).catch(function () {});
+    });
+    card.addEventListener("mouseleave", function () { stopPreview(card); });
+  });
+  function stopPreview(card) { var v = card.querySelector(".card-media video"); if (v) v.pause(); card.classList.remove("is-previewing"); }
 })();
